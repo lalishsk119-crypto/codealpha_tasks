@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>College Parking App</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card2: #22263a;
+    --green: #00e96a;
+    --red: #ff4d6d;
+    --yellow: #ffd166;
+    --blue: #4cc9f0;
+    --text: #f0f2ff;
+    --muted: #7b7f99;
+    --radius: 18px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .phone {
+    width: 100%;
+    max-width: 420px;
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; flex-direction: column; min-height: 100vh; }
+  .screen.active { display: flex; }
+
+  /* ── HOME SCREEN ── */
+  #home {
+    background: linear-gradient(160deg, #0f1117 0%, #141829 60%, #0d1f1a 100%);
+    padding: 0;
+  }
+
+  .home-top {
+    padding: 56px 28px 0;
+    flex: 1;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 40px;
+  }
+
+  .logo-area {
+    margin-bottom: 10px;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,233,106,0.12);
+    border: 1px solid rgba(0,233,106,0.25);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--green);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 24px;
+  }
+
+  .logo-badge span { width: 6px; height: 6px; background: var(--green); border-radius: 50%; display: inline-block; animation: pulse 1.5s infinite; }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .home-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 14px;
+    letter-spacing: -1px;
+  }
+
+  .home-title span { color: var(--green); }
+
+  .home-sub {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 36px;
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+  }
+
+  .stat-num.green { color: var(--green); }
+  .stat-num.red { color: var(--red); }
+  .stat-num.blue { color: var(--blue); }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* Big CTA */
+  .cta-btn {
+    width: 100%;
+    padding: 20px;
+    background: var(--green);
+    color: #0a1a10;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .cta-btn:active { transform: scale(0.97); }
+
+  .home-bottom {
+    padding: 24px 28px 36px;
+    background: var(--card);
+    border-radius: 28px 28px 0 0;
+    margin-top: 32px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .quick-info {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .qi-icon {
+    width: 44px; height: 44px;
+    background: rgba(76,201,240,0.12);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .qi-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .qi-text strong { color: var(--text); display: block; font-size: 14px; }
+
+  /* ── PARKING SCREEN ── */
+  #parking {
+    background: var(--bg);
+  }
+
+  .park-header {
+    padding: 52px 24px 20px;
+    background: linear-gradient(180deg, #141829 0%, var(--bg) 100%);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    margin-bottom: 24px;
+    transition: all 0.2s;
+  }
+
+  .back-btn:active { transform: scale(0.96); }
+
+  .park-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .park-sub { color: var(--muted); font-size: 13px; }
+
+  /* Filter tabs */
+  .filter-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 0 24px 20px;
+    overflow-x: auto;
+  }
+
+  .filter-tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: transparent;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .tab.active-tab { background: var(--green); color: #0a1a10; border-color: var(--green); }
+
+  /* Spots grid */
+  .spots-container {
+    padding: 0 24px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .zone-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 20px 0 12px;
+  }
+
+  .spots-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .spot-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 18px 16px;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .spot-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .spot-card.available { border-color: rgba(0,233,106,0.2); }
+  .spot-card.available::before { background: var(--green); }
+  .spot-card.taken { border-color: rgba(255,77,109,0.2); }
+  .spot-card.taken::before { background: var(--red); }
+  .spot-card.reserved { border-color: rgba(255,209,102,0.2); }
+  .spot-card.reserved::before { background: var(--yellow); }
+
+  .spot-card:active { transform: scale(0.97); }
+
+  .spot-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+
+  .spot-type {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  .spot-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+
+  .spot-status.available { background: rgba(0,233,106,0.15); color: var(--green); }
+  .spot-status.taken { background: rgba(255,77,109,0.15); color: var(--red); }
+  .spot-status.reserved { background: rgba(255,209,102,0.15); color: var(--yellow); }
+
+  .spot-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* Bottom refresh bar */
+  .refresh-bar {
+    padding: 16px 24px 32px;
+    background: var(--card);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .refresh-btn {
+    flex: 1;
+    padding: 16px;
+    background: var(--blue);
+    color: #051a24;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .refresh-btn:active { transform: scale(0.97); }
+
+  .last-update {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--card2);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 999;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Spinner for refresh */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinning { display: inline-block; animation: spin 0.7s linear infinite; }
+
+  /* Animate in */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .spot-card { animation: fadeUp 0.3s ease both; }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ═══════════ HOME SCREEN ═══════════ -->
+  <div class="screen active" id="home">
+    <div class="home-top">
+      <div class="status-bar">
+        <span>9:41 AM</span>
+        <span>📶 🔋</span>
+      </div>
+
+      <div class="logo-area">
+        <div class="logo-badge"><span></span> LIVE TRACKING</div>
+        <div class="home-title">College<br><span>Parking</span><br>Finder</div>
+        <div class="home-sub">Check real-time spot availability across all zones in your college campus.</div>
+      </div>
+
+      <div class="stats-row" id="homeStats">
+        <div class="stat-card">
+          <div class="stat-num green" id="availCount">—</div>
+          <div class="stat-label">Available</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num red" id="takenCount">—</div>
+          <div class="stat-label">Taken</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num blue">10</div>
+          <div class="stat-label">Total</div>
+        </div>
+      </div>
+
+      <button class="cta-btn" onclick="goToParking()">
+        🔍 View All Spots
+      </button>
+    </div>
+
+    <div class="home-bottom">
+      <div class="quick-info">
+        <div class="qi-icon">🕒</div>
+        <div class="qi-text">
+          <strong>Open Hours</strong>
+          Mon–Sat: 7:00 AM – 8:00 PM
+        </div>
+      </div>
+      <div class="quick-info">
+        <div class="qi-icon">📍</div>
+        <div class="qi-text">
+          <strong>3 Zones Available</strong>
+          Block A, Block B & Staff Zone
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ PARKING SCREEN ═══════════ -->
+  <div class="screen" id="parking">
+    <div class="park-header">
+      <button class="back-btn" onclick="goHome()">← Back</button>
+      <div class="park-title">🅿️ Parking Spots</div>
+      <div class="park-sub" id="parkSub">Loading spots...</div>
+    </div>
+
+    <div class="filter-tabs">
+      <button class="tab active-tab" onclick="filterSpots('all', this)">All Spots</button>
+      <button class="tab" onclick="filterSpots('available', this)">🟢 Available</button>
+      <button class="tab" onclick="filterSpots('taken', this)">🔴 Taken</button>
+      <button class="tab" onclick="filterSpots('reserved', this)">🟡 Reserved</button>
+    </div>
+
+    <div class="spots-container" id="spotsContainer"></div>
+
+    <div class="refresh-bar">
+      <button class="refresh-btn" onclick="refreshSpots()">
+        <span id="refreshIcon">🔄</span> Refresh
+      </button>
+      <div class="last-update" id="lastUpdate">Updated<br>just now</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ── PARKING DATA ──
+  const allSpots = [
+    { id: 'A1', zone: 'Block A', type: 'Two-Wheeler', status: 'available' },
+    { id: 'A2', zone: 'Block A', type: 'Two-Wheeler', status: 'taken' },
+    { id: 'A3', zone: 'Block A', type: 'Two-Wheeler', status: 'available' },
+    { id: 'A4', zone: 'Block A', type: 'Four-Wheeler', status: 'taken' },
+    { id: 'B1', zone: 'Block B', type: 'Two-Wheeler', status: 'available' },
+    { id: 'B2', zone: 'Block B', type: 'Two-Wheeler', status: 'available' },
+    { id: 'B3', zone: 'Block B', type: 'Four-Wheeler', status: 'taken' },
+    { id: 'B4', zone: 'Block B', type: 'Four-Wheeler', status: 'reserved' },
+    { id: 'S1', zone: 'Staff Zone', type: 'Staff Only', status: 'available' },
+    { id: 'S2', zone: 'Staff Zone', type: 'Staff Only', status: 'taken' },
+  ];
+
+  let currentFilter = 'all';
+
+  // ── UPDATE HOME STATS ──
+  function updateHomeStats() {
+    const avail = allSpots.filter(s => s.status === 'available').length;
+    const taken = allSpots.filter(s => s.status === 'taken').length;
+    document.getElementById('availCount').textContent = avail;
+    document.getElementById('takenCount').textContent = taken;
+  }
+
+  // ── RENDER SPOTS ──
+  function renderSpots(filter = 'all') {
+    const container = document.getElementById('spotsContainer');
+    container.innerHTML = '';
+
+    const filtered = filter === 'all' ? allSpots : allSpots.filter(s => s.status === filter);
+
+    const avail = allSpots.filter(s => s.status === 'available').length;
+    document.getElementById('parkSub').textContent =
+      `${avail} of ${allSpots.length} spots available`;
+
+    // Group by zone
+    const zones = [...new Set(filtered.map(s => s.zone))];
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div style="text-align:center;color:var(--muted);padding:48px 0;font-size:15px;">No spots found 🤷</div>`;
+      return;
+    }
+
+    zones.forEach((zone, zi) => {
+      const zoneSpots = filtered.filter(s => s.zone === zone);
+
+      const label = document.createElement('div');
+      label.className = 'zone-label';
+      label.textContent = zone;
+      container.appendChild(label);
+
+      const grid = document.createElement('div');
+      grid.className = 'spots-grid';
+
+      zoneSpots.forEach((spot, i) => {
+        const card = document.createElement('div');
+        card.className = `spot-card ${spot.status}`;
+        card.style.animationDelay = `${(zi * 4 + i) * 0.05}s`;
+
+        const emoji = spot.status === 'available' ? '🟢' : spot.status === 'taken' ? '🔴' : '🟡';
+        const label2 = spot.status === 'available' ? 'Available' : spot.status === 'taken' ? 'Taken' : 'Reserved';
+
+        card.innerHTML = `
+          <div class="spot-number">${spot.id}</div>
+          <div class="spot-type">${spot.type}</div>
+          <div class="spot-status ${spot.status}">
+            <span class="spot-dot"></span>${label2}
+          </div>
+        `;
+
+        card.onclick = () => showToast(`Spot ${spot.id}: ${label2} ${emoji}`);
+        grid.appendChild(card);
+      });
+
+      container.appendChild(grid);
+    });
+  }
+
+  // ── FILTER SPOTS ──
+  function filterSpots(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active-tab'));
+    btn.classList.add('active-tab');
+    renderSpots(filter);
+  }
+
+  // ── REFRESH ──
+  function refreshSpots() {
+    const icon = document.getElementById('refreshIcon');
+    icon.className = 'spinning';
+
+    setTimeout(() => {
+      // Randomly shuffle some spot statuses for demo
+      const statuses = ['available', 'taken', 'reserved'];
+      allSpots.forEach(spot => {
+        if (Math.random() > 0.6) {
+          spot.status = statuses[Math.floor(Math.random() * statuses.length)];
+        }
+      });
+
+      renderSpots(currentFilter);
+      updateHomeStats();
+      icon.className = '';
+      icon.textContent = '🔄';
+
+      const now = new Date();
+      document.getElementById('lastUpdate').textContent =
+        `Updated\n${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+      showToast('✅ Spots refreshed!');
+    }, 800);
+  }
+
+  // ── NAVIGATION ──
+  function goToParking() {
+    document.getElementById('home').classList.remove('active');
+    document.getElementById('parking').classList.add('active');
+    renderSpots('all');
+    document.querySelectorAll('.tab').forEach((t,i) => {
+      t.classList.toggle('active-tab', i === 0);
+    });
+  }
+
+  function goHome() {
+    document.getElementById('parking').classList.remove('active');
+    document.getElementById('home').classList.add('active');
+  }
+
+  // ── TOAST ──
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ── INIT ──
+  updateHomeStats();
+</script>
+</body>
+</html>
